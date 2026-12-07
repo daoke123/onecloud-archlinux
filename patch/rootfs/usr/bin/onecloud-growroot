@@ -19,10 +19,12 @@ fi
 
 echo "onecloud-growroot: ${disk} partition ${num} (${dev})"
 
-if growpart "${disk}" "${num}"; then
-    partx -u "${disk}" || true
-    udevadm settle || true
-    resize2fs "${dev}"
-fi
+# 分区可能已经是撑满整盘的（线刷包会写满），growpart 这时返回 NOCHANGE=1，
+# 所以不能把它当条件，resize2fs 必须无条件执行。
+growpart "${disk}" "${num}" || true
+partx -u "${disk}" || true
+udevadm settle || true
+
+resize2fs "${dev}" || echo "onecloud-growroot: resize2fs failed"
 
 systemctl disable growroot.service || true
