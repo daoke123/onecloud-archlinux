@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+#
+# 首次启动时把 root 分区和文件系统扩到整块 eMMC
+#
+set -u
+
+dev="$(blkid -t LABEL=alarmroot -o device)"
+if [ -z "${dev}" ]; then
+    echo "onecloud-growroot: alarmroot not found"
+    exit 0
+fi
+
+disk="/dev/$(lsblk -no pkname "${dev}")"
+num="$(cat "/sys/class/block/$(basename "${dev}")/partition" 2>/dev/null)"
+if [ -z "${num}" ]; then
+    echo "onecloud-growroot: can not detect partition number"
+    exit 0
+fi
+
+echo "onecloud-growroot: ${disk} partition ${num} (${dev})"
+
+if growpart "${disk}" "${num}"; then
+    partx -u "${disk}" || true
+    udevadm settle || true
+    resize2fs "${dev}"
+fi
+
+systemctl disable growroot.service || true

@@ -1,0 +1,11 @@
+[Unit]
+Description=Set Onecloud LEDs
+After=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'echo 0 > /sys/class/leds/onecloud:red:alive/brightness; echo 0 > /sys/class/leds/onecloud:blue:alive/brightness'
+ExecStart=/bin/sh -c 'echo 1 > /sys/class/leds/onecloud:green:alive/brightness'
+
+[Install]
+WantedBy=multi-user.target

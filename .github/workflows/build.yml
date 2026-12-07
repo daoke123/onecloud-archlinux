@@ -1,0 +1,96 @@
+name: onecloud-archlinux build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'README.md'
+      - 'LICENSE'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: build archlinux for onecloud
+    runs-on: ubuntu-22.04
+    timeout-minutes: 240
+
+    steps:
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: true
+          swap-storage: false
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup variables
+        run: echo "RELEASE=$(date +%Y%m%d-%H%M)" >> $GITHUB_ENV
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            make build-essential libncurses5-dev bison flex libssl-dev \
+            device-tree-compiler gcc-arm-linux-gnueabihf bc libfdt-dev \
+            libarchive-tools qemu-user-static systemd-container \
+            u-boot-tools img2simg e2fsprogs dosfstools zstd
+
+      - name: Init submodules
+        run: git submodule update --init --depth=1
+
+      - name: Build
+        run: sudo bash -x ${{ github.workspace }}/build.sh
+
+      - name: Show result
+        if: always()
+        run: ls -lh build/ || true
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: onecloud-archlinux-${{ github.run_id }}
+          retention-days: 30
+          path: |
+            build/system-*.img.zst
+            build/system-*.img.zst.sha256sum
+            build/burn-*.img.zst
+            build/burn-*.img.zst.sha256sum
+
+      - name: Create release
+        if: github.ref == 'refs/heads/main' && success()
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ env.RELEASE }}
+          name: onecloud archlinux ${{ env.RELEASE }}
+          body: |
+            Arch Linux ARM for Thunder OneCloud (Amlogic S805 / meson8b)
+
+            - `burn-*.img.zst` — 晶晨 USB 烧录工具线刷包（写 eMMC）
+            - `system-*.img.zst` — 整盘镜像（写 SD/USB）
+
+            解压：`zstd -d xxx.img.zst`
+          files: |
+            build/system-*.img.zst
+            build/system-*.img.zst.sha256sum
+            build/burn-*.img.zst
+            build/burn-*.img.zst.sha256sum
+
+      - name: Delete old releases
+        if: github.ref == 'refs/heads/main' && success()
+        uses: dev-drprasad/delete-older-releases@v0.3.3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          keep_latest: 2
+          delete_tags: true
