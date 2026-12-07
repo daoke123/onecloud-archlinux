@@ -106,6 +106,7 @@ function build_rootfs() {
 
     $chlivedo "echo 'onecloud' > /mnt/etc/hostname"
     $chlivedo "echo 'LANG=C' > /mnt/etc/locale.conf"
+    $chlivedo "ln -sf /usr/share/zoneinfo/Asia/Shanghai /mnt/etc/localtime"
     $chlivedo "echo -n > /mnt/etc/machine-id"
 
     # 账号：只设 root
