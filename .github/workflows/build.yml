@@ -42,6 +42,7 @@ jobs:
             make build-essential libncurses5-dev bison flex libssl-dev \
             device-tree-compiler gcc-arm-linux-gnueabihf bc libfdt-dev \
             libarchive-tools qemu-user-static systemd-container \
+            arch-install-scripts \
             u-boot-tools img2simg e2fsprogs dosfstools zstd
 
       - name: Init submodules
