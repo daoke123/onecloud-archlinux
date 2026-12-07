@@ -203,14 +203,11 @@ function build_burn_img()
     losetup -d $loop
     chown $(id -u):$(id -g) -R build/burn/
 
-    echo -n "sha1sum $(sha1sum build/burn/boot.simg | awk '{print $1}')" > build/burn/boot.VERIFY
-    echo -n "sha1sum $(sha1sum build/burn/rootfs.simg | awk '{print $1}')" > build/burn/rootfs.VERIFY
-
+    # 不要加 VERIFY 行：2.7 GB 的 rootfs 在设备上算 sha1 会超过烧录工具的超时时间，
+    # 表现就是 "UBOOT/烧录分区 rootfs/检验分区/等待命令结果超时"
     printf '%s\n' \
         "PARTITION:boot:sparse:boot.simg" \
-        "VERIFY:boot:normal:boot.VERIFY" \
         "PARTITION:rootfs:sparse:rootfs.simg" \
-        "VERIFY:rootfs:normal:rootfs.VERIFY" \
     >> build/burn/commands.txt
 
     ./build/AmlImg pack $burnimg build/burn/

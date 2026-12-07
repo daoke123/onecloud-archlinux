@@ -64,13 +64,7 @@ jobs:
         with:
           tag_name: ${{ env.RELEASE }}
           name: onecloud archlinux ${{ env.RELEASE }}
-          body: |
-            Arch Linux ARM for Thunder OneCloud (Amlogic S805 / meson8b)
-
-            - `burn-*.img.zst` — 晶晨 USB 烧录工具线刷包（写 eMMC）
-            - `system-*.img.zst` — 整盘镜像（写 SD/USB）
-
-            解压：`zstd -d xxx.img.zst`
+          body_path: .github/release-notes.md
           files: |
             build/system-*.img.zst
             build/system-*.img.zst.sha256sum
