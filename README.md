@@ -22,8 +22,7 @@ zstd -d burn-6.12.28-onecloud.img.zst
 
 ## 默认账号
 
-- `root` / `root`
-- `alarm` / `alarm`（在 `wheel` 组，可 `sudo`）
+- `root` / `root`（只设这一个账号，SSH 直接 root 登录）
 
 第一次启动会自动把 root 分区和文件系统扩展成整块 eMMC（`growroot.service`）。
 

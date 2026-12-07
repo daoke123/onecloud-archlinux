@@ -108,11 +108,8 @@ function build_rootfs() {
     $chlivedo "echo 'LANG=C' > /mnt/etc/locale.conf"
     $chlivedo "echo -n > /mnt/etc/machine-id"
 
-    # 账号：root / alarm（pacstrap 出来的是干净 rootfs，没有 alarm 用户，需要自建）
-    $chrootdo "id alarm >/dev/null 2>&1 || useradd -m -G wheel -s /bin/bash alarm"
+    # 账号：只设 root
     $chrootdo "echo root:root | chpasswd"
-    $chrootdo "echo alarm:alarm | chpasswd"
-    $chrootdo "echo '%wheel ALL=(ALL:ALL) ALL' > /etc/sudoers.d/10-wheel"
 
     $chrootdo "pacman-key --init"
     $chrootdo "pacman-key --populate archlinuxarm"
